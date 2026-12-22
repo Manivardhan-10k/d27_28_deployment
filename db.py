@@ -61,3 +61,14 @@ print("connected to cloud db")
 #SERVER
 #aws ->ec2(instance)
 #free ->render
+
+
+
+
+
+
+
+
+
+
+
