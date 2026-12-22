@@ -8,22 +8,19 @@
 #     port=3306,
 #     database="api_db"
 # )
-
-
-
-
+import os
 import psycopg2
+from dotenv import load_dotenv
+
+load_dotenv()
 
 connection = psycopg2.connect(
-    user="avnadmin",
-    host="pg-36fe7ab9-manivardhan-b2b5.k.aivencloud.com",  # 127.0.0.1
-    password="AVNS_7vE73JcGbZT0p_gXQVH",
-    port=28723,
-    database="defaultdb"
+    user=os.getenv("USER"),
+    host=os.getenv("HOST"),
+    password=os.getenv("PASSWORD"),
+    port=os.getenv("PORT"),
+    database=os.getenv("DATABASE")
 )
-
-
-print("connected to cloud db")
 
 
 # cursor = connection.cursor()
