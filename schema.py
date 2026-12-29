@@ -12,7 +12,10 @@ class Employee_model(BaseModel):
     name:str
     department:str
     salary:int
-    mob:str
+    mob:str 
+    profile_pic: str 
+
+
 
 
 

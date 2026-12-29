@@ -1,211 +1,133 @@
-# # # from fastapi import FastAPI
 
-# # # app = FastAPI()
-
-# # # @app.post("/")
-# # # def home():
-# # #     return {"message": "Hello d27 d28"}
-
-
-
-
-
-
-# # # fastapi ->framework ->architechture  ->Application server 
-
-# # # uvicorn -> web server 
-
-
-
-
-
-# # # venv -> to seperate the project dependencies 
-
-# # # install -> FastAPI ,uvicorn 
-
-
-
-
-# # from fastapi import FastAPI 
-# # from data import students_data
-
-
-# # app=FastAPI()
-
-
-# # # @app.get("/")
-# # # def welcome():
-# # #     return "welcome to the class"
-# # # @app.get("/welcome/")  #defaultendpoint
-# # # def default():
-# # #     return {"data":"welcome to the app"}
-
-# # # @app.get("/students/")
-# # # def all_students():
-# # #     return {"data":students_data}
-
-
-
-# # @app.get("/students/{stu_id}")
-# # def get_by_id(stu_id:int): 
-# #     exist=False
-# #     for stu in students_data:
-# #         if stu["id"]==stu_id:
-# #             exist=True
-# #             return {"data":stu}
-# #     if exist==False:
-# #         return {"data":"student not found!!"}
-    
-
-
-
-
-# # # @app.get("/students/")
-# # # def students(id:int|None):
-# # #     return {"data":id}
-
-
-# from fastapi import FastAPI
-
-# from data import students_data
-
-# from schema import Student_model
-
-
-# app=FastAPI()
-
-
-# #endpoints 
-
-# #default 
-
-# @app.get("/")
-# def default():
-#     return {"msg":"server is running!!"}
-
-
-# #get 
-# @app.get("/students")
-# def all_students():
-#     return {"data":students_data}
-
-
-
-# #post 
-# @app.post("/add_student/")
-# def add_student(stu_data:Student_model):
-#     students_data.append(stu_data)
-#     return {"new_data":stu_data}
-    
-
-
-
-# #delete 
-# @app.delete("/delete_student/{id}")
-# def delete_stu(id:int):
-#     for stu in students_data:
-#         if stu["id"]==id:
-#             students_data.pop(students_data.index(stu))       
-#     return {"msg":"student deleted!!"}
-
-# #patch
-# @app.patch("/update_student/")  #1 anu 
-# def update_stu(new_data:Student_model):
-#     new_data=dict(new_data)
-#     for stu in students_data:
-#         if stu["id"]==new_data["id"]:
-#             stu["name"]=new_data["name"]
-#     return {"msg":"student updated!!"}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-####################################################################################
-
-
-
-
-# from fastapi import FastAPI 
+# from fastapi import FastAPI, HTTPException
 
 # from db import connection
+# from schema import Employee_model, Update_Employee
 
-# from schema import Employee_model,Update_Employee
+# app = FastAPI()
 
-# app=FastAPI()
 
-# @app.get("/")   #http://127.0.0.1:8000 -> base url
+# # HOME
+# @app.get("/")
 # def default():
-#     return {"msg":"WELCOME TO EMPLOYEE MANAGEMENT APP!!"}
+#     return {"msg": "WELCOME TO EMPLOYEE MANAGEMENT APP!!"}
 
 
-
-# #GET 
+# # GET ALL EMPLOYEES
 # @app.get("/all_employees/")
 # def all_emp():
-#     cursor=connection.cursor()
-#     cursor.execute("select * from employees")
-#     data=cursor.fetchall()
-#     cursor.close()
-#     connection.close()
-#     return {"employees":data} # response
+
+#     cursor = connection.cursor()
+
+#     try:
+#         cursor.execute("SELECT * FROM employees")
+#         data = cursor.fetchall()
+
+#         return {"employees": data}
+
+#     finally:
+#         cursor.close()
 
 
-# #POST
+# # ADD EMPLOYEE
 # @app.post("/add_emp/")
-# def add_employee(emp:Employee_model):
-#     emp=dict(emp)   #converting the json data to python object
-#     cursor=connection.cursor()
-#     cursor.execute("insert into employees values(%s,%s,%s,%s,%s)",[emp["emp_id"],emp["name"],emp["department"],emp["salary"],emp["mob"]])
-#     connection.commit()
-#     cursor.close()
-#     connection.close()
-#     return {"msg":"emp created","data":emp}
+# def add_employee(emp: Employee_model):
+
+#     emp = emp.model_dump()
+
+#     cursor = connection.cursor()
+
+#     try:
+#         cursor.execute(
+#             """
+#             INSERT INTO employees
+#             (emp_id, name, department, salary, mob)
+#             VALUES (%s, %s, %s, %s, %s)
+#             """,
+#             [
+#                 emp["emp_id"],
+#                 emp["name"],
+#                 emp["department"],
+#                 emp["salary"],
+#                 emp["mob"]
+#             ]
+#         )
+
+#         connection.commit()
+
+#         return {
+#             "msg": "emp created",
+#             "data": emp
+#         }
+
+#     except Exception:
+#         connection.rollback()
+#         raise
+
+#     finally:
+#         cursor.close()
 
 
-
-# #UPDATE
-
+# # UPDATE EMPLOYEE
 # @app.patch("/update_emp/")
-# def update_emp(emp:Update_Employee):
-#     emp=dict(emp)
-#     cursor=connection.cursor()
-#     cursor.execute("update employees set salary=%s where mob=%s",[emp["salary"],emp["mob"]])
-#     connection.commit()
-#     cursor.close()
-#     connection.close()
-#     return {"msg":"emp updated"}
+# def update_emp(emp: Update_Employee):
+
+#     emp = emp.model_dump()
+
+#     cursor = connection.cursor()
+
+#     try:
+#         cursor.execute(
+#             "UPDATE employees SET salary=%s WHERE mob=%s",
+#             [emp["salary"], emp["mob"]]
+#         )
+
+#         if cursor.rowcount == 0:
+#             raise HTTPException(
+#                 status_code=404,
+#                 detail="Employee not found"
+#             )
+
+#         connection.commit()
+
+#         return {"msg": "emp updated"}
+
+#     except Exception:
+#         connection.rollback()
+#         raise
+
+#     finally:
+#         cursor.close()
 
 
-# #DELETE 
+# # DELETE EMPLOYEE
 # @app.delete("/delete_emp/{mob}")
-# def delete_emp(mob:str):
-#     cursor=connection.cursor()
-#     cursor.execute("delete from employees where mob=%s",[mob])
-#     connection.commit()
-#     cursor.close()
-#     connection.close()
-#     return {"msg":"emp deleted"}
+# def delete_emp(mob: str):
+
+#     cursor = connection.cursor()
+
+#     try:
+#         cursor.execute(
+#             "DELETE FROM employees WHERE mob=%s",
+#             [mob]
+#         )
+
+#         if cursor.rowcount == 0:
+#             raise HTTPException(
+#                 status_code=404,
+#                 detail="Employee not found"
+#             )
+
+#         connection.commit()
+
+#         return {"msg": "emp deleted"}
+
+#     except Exception:
+#         connection.rollback()
+#         raise
+
+#     finally:
+#         cursor.close()
 
 
 
@@ -216,10 +138,21 @@
 
 
 
-from fastapi import FastAPI, HTTPException
 
+
+
+
+
+
+
+
+
+
+
+from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from db import connection
-from schema import Employee_model, Update_Employee
+import cloudinary
+import cloudinary.uploader
 
 app = FastAPI()
 
@@ -234,7 +167,7 @@ def default():
 @app.get("/all_employees/")
 def all_emp():
 
-    cursor = connection.cursor()
+    cursor = connection.cursor(dictionary=True)
 
     try:
         cursor.execute("SELECT * FROM employees")
@@ -246,57 +179,83 @@ def all_emp():
         cursor.close()
 
 
-# ADD EMPLOYEE
-@app.post("/add_emp/")
-def add_employee(emp: Employee_model):
+# ADD EMPLOYEE WITH PROFILE PIC
 
-    emp = emp.model_dump()
+@app.post("/add_emp/")
+async def add_employee(
+    emp_id: int = Form(...),
+    name: str = Form(...),
+    department: str = Form(...),
+    salary: int = Form(...),
+    mob: str = Form(...),
+    profile_pic: UploadFile = File(...)
+):
 
     cursor = connection.cursor()
 
     try:
+        # Upload image to Cloudinary
+        result = cloudinary.uploader.upload(
+            profile_pic.file,
+            folder="employee_profiles",
+            resource_type="image"
+        )
+
+        image_url = result["secure_url"]
+
+        emp = {
+            "emp_id": emp_id,
+            "name": name,
+            "department": department,
+            "salary": salary,
+            "mob": mob,
+            "profile_pic": image_url
+        }
+
+        # Insert into MySQL
         cursor.execute(
             """
             INSERT INTO employees
-            (emp_id, name, department, salary, mob)
-            VALUES (%s, %s, %s, %s, %s)
+            (emp_id, name, department, salary, mob, profile_pic)
+            VALUES (%s, %s, %s, %s, %s, %s)
             """,
             [
                 emp["emp_id"],
                 emp["name"],
                 emp["department"],
                 emp["salary"],
-                emp["mob"]
+                emp["mob"],
+                emp["profile_pic"]
             ]
         )
 
         connection.commit()
 
         return {
-            "msg": "emp created",
+            "msg": "Employee created successfully",
             "data": emp
         }
 
-    except Exception:
+    except Exception as e:
         connection.rollback()
-        raise
+        raise HTTPException(status_code=500, detail=str(e))
 
     finally:
         cursor.close()
-
-
+        await profile_pic.close()
 # UPDATE EMPLOYEE
 @app.patch("/update_emp/")
-def update_emp(emp: Update_Employee):
-
-    emp = emp.model_dump()
+def update_emp(
+    mob: str = Form(...),
+    salary: float = Form(...)
+):
 
     cursor = connection.cursor()
 
     try:
         cursor.execute(
             "UPDATE employees SET salary=%s WHERE mob=%s",
-            [emp["salary"], emp["mob"]]
+            [salary, mob]
         )
 
         if cursor.rowcount == 0:
