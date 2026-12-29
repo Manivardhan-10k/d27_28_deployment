@@ -29,7 +29,6 @@ def all_emp():
 
 
 # ADD EMPLOYEE WITH PROFILE PIC
-
 @app.post("/add_emp/")
 async def add_employee(
     emp_id: int = Form(...),
@@ -43,25 +42,18 @@ async def add_employee(
     cursor = connection.cursor()
 
     try:
-        # Upload image to Cloudinary
+        print("STEP 1: Starting image upload")
+
         result = cloudinary.uploader.upload(
             profile_pic.file,
             folder="employee_profiles",
             resource_type="image"
         )
 
+        print("STEP 2: Image uploaded successfully")
+
         image_url = result["secure_url"]
 
-        emp = {
-            "emp_id": emp_id,
-            "name": name,
-            "department": department,
-            "salary": salary,
-            "mob": mob,
-            "profile_pic": image_url
-        }
-
-        # Insert into MySQL
         cursor.execute(
             """
             INSERT INTO employees
@@ -69,29 +61,40 @@ async def add_employee(
             VALUES (%s, %s, %s, %s, %s, %s)
             """,
             [
-                emp["emp_id"],
-                emp["name"],
-                emp["department"],
-                emp["salary"],
-                emp["mob"],
-                emp["profile_pic"]
+                emp_id,
+                name,
+                department,
+                salary,
+                mob,
+                image_url
             ]
         )
 
+        print("STEP 3: Employee inserted into PostgreSQL")
+
         connection.commit()
+
+        print("STEP 4: Transaction committed")
 
         return {
             "msg": "Employee created successfully",
-            "data": emp
+            "profile_pic": image_url
         }
 
     except Exception as e:
         connection.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
+
+        print("ERROR OCCURRED:", repr(e))
+
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
 
     finally:
         cursor.close()
         await profile_pic.close()
+
 # UPDATE EMPLOYEE
 @app.patch("/update_emp/")
 def update_emp(
