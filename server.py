@@ -42,7 +42,7 @@ async def add_employee(
     cursor = connection.cursor()
 
     try:
-        print("STEP 1: Starting image upload")
+
 
         result = cloudinary.uploader.upload(
             profile_pic.file,
@@ -50,7 +50,7 @@ async def add_employee(
             resource_type="image"
         )
 
-        print("STEP 2: Image uploaded successfully")
+      
 
         image_url = result["secure_url"]
 
@@ -70,11 +70,11 @@ async def add_employee(
             ]
         )
 
-        print("STEP 3: Employee inserted into PostgreSQL")
+        
 
         connection.commit()
 
-        print("STEP 4: Transaction committed")
+       
 
         return {
             "msg": "Employee created successfully",
@@ -84,7 +84,7 @@ async def add_employee(
     except Exception as e:
         connection.rollback()
 
-        print("ERROR OCCURRED:", repr(e))
+        
 
         raise HTTPException(
             status_code=500,
