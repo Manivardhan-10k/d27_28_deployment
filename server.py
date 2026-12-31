@@ -9,7 +9,7 @@ app = FastAPI()
 # HOME
 @app.get("/")
 def default():
-    return {"msg": " GOOD MORNING ,WELCOME TO EMPLOYEE MANAGEMENT APP!!"}
+    return {"msg": " hi ,WELCOME TO EMPLOYEE MANAGEMENT APP!!"}
 
 
 # GET ALL EMPLOYEES
@@ -145,9 +145,7 @@ def delete_emp(mob: str):
                 status_code=404,
                 detail="Employee not found"
             )
-
         connection.commit()
-
         return {"msg": "emp deleted"}
 
     except Exception:
