@@ -9,7 +9,7 @@ app = FastAPI()
 # HOME
 @app.get("/")
 def default():
-    return {"msg": "WELCOME TO EMPLOYEE MANAGEMENT APP!!"}
+    return {"msg": " HELLO ALL ,WELCOME TO EMPLOYEE MANAGEMENT APP!!"}
 
 
 # GET ALL EMPLOYEES
